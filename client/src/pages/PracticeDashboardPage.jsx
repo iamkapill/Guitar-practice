@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   CalendarDays,
@@ -13,46 +13,51 @@ import {
   Target,
   Trash2,
   X,
-} from 'lucide-react';
-import './practice.css';
-import { PRACTICE_SEED } from './practiceSeed.js';
+} from "lucide-react";
+import Breadcrumbs from "../components/navigation/Breadcrumbs.jsx";
+import { PRACTICE_SEED } from "../features/practice/practiceSeed.js";
+import "../styles/practice.css";
 
-const STORAGE_KEY = 'tonewood-practice-v1';
+const STORAGE_KEY = "tonewood-practice-v1";
 const EMPTY = structuredClone(PRACTICE_SEED);
 const todayKey = () => {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const parseDate = (key) => {
   if (!key) return null;
-  const [y, m, d] = key.split('-').map(Number);
+  const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d, 12);
 };
 const displayDate = (key) => {
   const d = parseDate(key);
   return d
-    ? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(d)
-    : 'Not practiced yet';
+    ? new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(
+        d,
+      )
+    : "Not practiced yet";
 };
-const progressOptions = ['', 'Left to Learn', 'Started', 'In Progress', 'Done'];
+const progressOptions = ["", "Left to Learn", "Started", "In Progress", "Done"];
 function readiness(song) {
-  if (song.guitarProgress === 'Done' && song.lyricsProgress === 'Done')
-    return song.jammedWithBand === 'Yes' ? 'Performance ready' : 'Needs band jam';
+  if (song.guitarProgress === "Done" && song.lyricsProgress === "Done")
+    return song.jammedWithBand === "Yes"
+      ? "Performance ready"
+      : "Needs band jam";
   if (
-    ['', 'Left to Learn'].includes(song.guitarProgress || '') &&
-    ['', 'Left to Learn'].includes(song.lyricsProgress || '')
+    ["", "Left to Learn"].includes(song.guitarProgress || "") &&
+    ["", "Left to Learn"].includes(song.lyricsProgress || "")
   )
-    return 'Not started';
-  return 'In progress';
+    return "Not started";
+  return "In progress";
 }
 function progressClass(value) {
-  return value === 'Done'
-    ? 'progress-done'
-    : value === 'Left to Learn'
-      ? 'progress-left'
-      : value === 'In Progress' || value === 'Started'
-        ? 'progress-working'
-        : '';
+  return value === "Done"
+    ? "progress-done"
+    : value === "Left to Learn"
+      ? "progress-left"
+      : value === "In Progress" || value === "Started"
+        ? "progress-working"
+        : "";
 }
 function weekDays() {
   const now = new Date(),
@@ -63,15 +68,22 @@ function weekDays() {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     return {
-      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-      label: new Intl.DateTimeFormat('en', { weekday: 'short' }).format(d).slice(0, 1),
-      dateLabel: new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(d),
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+      label: new Intl.DateTimeFormat("en", { weekday: "short" })
+        .format(d)
+        .slice(0, 1),
+      dateLabel: new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "numeric",
+      }).format(d),
     };
   });
 }
 function editDistance(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) =>
-    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+    Array.from({ length: b.length + 1 }, (_, j) =>
+      i === 0 ? j : j === 0 ? i : 0,
+    ),
   );
   for (let i = 1; i <= a.length; i++)
     for (let j = 1; j <= b.length; j++) {
@@ -89,15 +101,17 @@ function matchesSong(query, name) {
   const clean = (value) =>
     value
       .toLocaleLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ')
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
       .trim();
   const terms = clean(query).split(/\s+/).filter(Boolean),
     words = clean(name).split(/\s+/);
   return terms.every((term) =>
     words.some(
-      (word) => word.includes(term) || (term.length >= 6 && editDistance(term, word) <= 2),
+      (word) =>
+        word.includes(term) ||
+        (term.length >= 6 && editDistance(term, word) <= 2),
     ),
   );
 }
@@ -105,31 +119,32 @@ function matchesSong(query, name) {
 export default function PracticeDashboard() {
   const [data, setData] = useState(EMPTY),
     [ready, setReady] = useState(false),
-    [saveState, setSaveState] = useState('loading'),
+    [saveState, setSaveState] = useState("loading"),
     [modal, setModal] = useState(null),
-    [query, setQuery] = useState(''),
-    [filter, setFilter] = useState('All songs'),
-    [selectedId, setSelectedId] = useState(''),
+    [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("All songs"),
+    [selectedId, setSelectedId] = useState(""),
     [form, setForm] = useState({
       date: todayKey(),
-      minutes: '20',
-      focus: 'Guitar technique',
-      note: '',
+      minutes: "20",
+      focus: "Guitar technique",
+      note: "",
     }),
-    [newTitle, setNewTitle] = useState(''),
+    [newTitle, setNewTitle] = useState(""),
     [linkDraft, setLinkDraft] = useState([]),
-    [linkError, setLinkError] = useState(''),
-    [editDraft, setEditDraft] = useState({ name: '', goal: '', notes: '' });
+    [linkError, setLinkError] = useState(""),
+    [editDraft, setEditDraft] = useState({ name: "", goal: "", notes: "" });
   useEffect(() => {
     let active = true;
     (async () => {
       let stored;
       try {
-        stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       } catch {}
       if (stored && Array.isArray(stored.songs)) {
         const previousEmptySetup =
-          stored.songs.length === 0 && (!stored.sessions || stored.sessions.length === 0);
+          stored.songs.length === 0 &&
+          (!stored.sessions || stored.sessions.length === 0);
         const restored = previousEmptySetup
           ? structuredClone(PRACTICE_SEED)
           : {
@@ -141,16 +156,20 @@ export default function PracticeDashboard() {
             };
         if (active) {
           setData(restored);
-          setSaveState('offline');
+          setSaveState("offline");
           setReady(true);
         }
         return;
       }
       try {
-        const response = await fetch('/api/practice');
+        const response = await fetch("/api/practice");
         if (!response.ok) throw new Error();
         const value = await response.json();
-        if (active && Array.isArray(value.songs) && Array.isArray(value.sessions)) {
+        if (
+          active &&
+          Array.isArray(value.songs) &&
+          Array.isArray(value.sessions)
+        ) {
           setData({
             songs: value.songs.map((song) => ({
               ...song,
@@ -159,12 +178,12 @@ export default function PracticeDashboard() {
             sessions: value.sessions,
           });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-          setSaveState('saved');
+          setSaveState("saved");
         }
       } catch {
         if (active) {
           setData(structuredClone(PRACTICE_SEED));
-          setSaveState('offline');
+          setSaveState("offline");
         }
       } finally {
         if (active) setReady(true);
@@ -178,18 +197,18 @@ export default function PracticeDashboard() {
     if (!ready) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     let active = true;
-    setSaveState('saving');
+    setSaveState("saving");
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch('/api/practice', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/practice", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         });
         if (!response.ok) throw new Error();
-        if (active) setSaveState('saved');
+        if (active) setSaveState("saved");
       } catch {
-        if (active) setSaveState('offline');
+        if (active) setSaveState("offline");
       }
     }, 350);
     return () => {
@@ -206,7 +225,7 @@ export default function PracticeDashboard() {
     .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
   const sessionCount = sessions.filter((s) => weekSet.has(s.date)).length;
   const recentSessions = [...sessions]
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .slice(0, 4);
   const chart = days.map((d) => ({
     ...d,
@@ -215,13 +234,19 @@ export default function PracticeDashboard() {
       .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0),
   }));
   const maxMinutes = Math.max(30, ...chart.map((d) => d.minutes));
-  const readyCount = songs.filter((s) => readiness(s) === 'Performance ready').length;
+  const readyCount = songs.filter(
+    (s) => readiness(s) === "Performance ready",
+  ).length;
   const focusSongs = [...songs]
-    .filter((s) => readiness(s) !== 'Performance ready')
-    .sort((a, b) => (a.lastPracticed || '0000').localeCompare(b.lastPracticed || '0000'))
+    .filter((s) => readiness(s) !== "Performance ready")
+    .sort((a, b) =>
+      (a.lastPracticed || "0000").localeCompare(b.lastPracticed || "0000"),
+    )
     .slice(0, 3);
   const filteredSongs = songs.filter(
-    (s) => matchesSong(query, s.name) && (filter === 'All songs' || readiness(s) === filter),
+    (s) =>
+      matchesSong(query, s.name) &&
+      (filter === "All songs" || readiness(s) === filter),
   );
   const streak = useMemo(() => {
     const practiced = new Set(sessions.map((s) => s.date));
@@ -230,7 +255,7 @@ export default function PracticeDashboard() {
       const d = new Date();
       d.setHours(12, 0, 0, 0);
       d.setDate(d.getDate() - offset);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       if (practiced.has(key)) count++;
       else if (offset === 0) continue;
       else break;
@@ -240,13 +265,20 @@ export default function PracticeDashboard() {
   function editSong(id, changes) {
     setData((current) => ({
       ...current,
-      songs: current.songs.map((song) => (song.id === id ? { ...song, ...changes } : song)),
+      songs: current.songs.map((song) =>
+        song.id === id ? { ...song, ...changes } : song,
+      ),
     }));
   }
-  function openLog(songId = '') {
-    setSelectedId(songId || songs[0]?.id || '');
-    setForm({ date: todayKey(), minutes: '20', focus: 'Guitar technique', note: '' });
-    setModal('log');
+  function openLog(songId = "") {
+    setSelectedId(songId || songs[0]?.id || "");
+    setForm({
+      date: todayKey(),
+      minutes: "20",
+      focus: "Guitar technique",
+      note: "",
+    });
+    setModal("log");
   }
   function saveSession(event) {
     event.preventDefault();
@@ -278,22 +310,26 @@ export default function PracticeDashboard() {
     const song = {
       id: crypto.randomUUID(),
       name,
-      guitarProgress: 'Left to Learn',
-      lyricsProgress: 'Left to Learn',
-      jammedWithBand: 'No',
+      guitarProgress: "Left to Learn",
+      lyricsProgress: "Left to Learn",
+      jammedWithBand: "No",
       lastPracticed: null,
-      goal: '',
-      notes: '',
+      goal: "",
+      notes: "",
       links: [],
     };
     setData((current) => ({ ...current, songs: [song, ...current.songs] }));
-    setNewTitle('');
+    setNewTitle("");
     setModal(null);
   }
   function openEdit(song) {
     setSelectedId(song.id);
-    setEditDraft({ name: song.name || '', goal: song.goal || '', notes: song.notes || '' });
-    setModal('edit');
+    setEditDraft({
+      name: song.name || "",
+      goal: song.goal || "",
+      notes: song.notes || "",
+    });
+    setModal("edit");
   }
   function saveSongEdit(event) {
     event.preventDefault();
@@ -313,45 +349,45 @@ export default function PracticeDashboard() {
   }
   function openLinks(song) {
     setSelectedId(song.id);
-    setLinkDraft(Array.isArray(song.links) ? song.links.map((link) => ({ ...link })) : []);
-    setLinkError('');
-    setModal('links');
+    setLinkDraft(
+      Array.isArray(song.links) ? song.links.map((link) => ({ ...link })) : [],
+    );
+    setLinkError("");
+    setModal("links");
   }
   function saveLinks(event) {
     event.preventDefault();
     const links = linkDraft
       .filter((link) => link.label.trim() && link.url.trim())
-      .map((link) => ({ ...link, label: link.label.trim(), url: link.url.trim() }));
+      .map((link) => ({
+        ...link,
+        label: link.label.trim(),
+        url: link.url.trim(),
+      }));
     if (
       links.some((link) => {
         try {
-          return !['http:', 'https:'].includes(new URL(link.url).protocol);
+          return !["http:", "https:"].includes(new URL(link.url).protocol);
         } catch {
           return true;
         }
       })
     ) {
-      setLinkError('Use a full http or https link for each resource.');
+      setLinkError("Use a full http or https link for each resource.");
       return;
     }
     editSong(selectedId, { links });
     setModal(null);
   }
   const formatSaved =
-    saveState === 'saving'
-      ? 'Saving…'
-      : saveState === 'offline'
-        ? 'Saved on this device'
-        : 'All changes saved';
+    saveState === "saving"
+      ? "Saving…"
+      : saveState === "offline"
+        ? "Saved on this device"
+        : "All changes saved";
   return (
     <main className="practice-page">
-      <div className="crumb">
-        <span>TOOLS</span>
-        <span>›</span>
-        <span>MUSIC</span>
-        <span>›</span>
-        <b>SONG PRACTICE</b>
-      </div>
+      <Breadcrumbs current="SONG PRACTICE" />
       <section className="practice-heading">
         <div>
           <div className="eyebrow">
@@ -361,11 +397,14 @@ export default function PracticeDashboard() {
           <h1>
             Your practice, <em>in tune.</em>
           </h1>
-          <p>Excel song records and your practice sessions are stored as JSON on this device.</p>
+          <p>
+            Excel song records and your practice sessions are stored as JSON on
+            this device.
+          </p>
         </div>
         <div className="practice-heading-actions">
           <span className="saved-status">
-            <i className={saveState === 'saved' ? 'saved-dot' : ''} />
+            <i className={saveState === "saved" ? "saved-dot" : ""} />
             {formatSaved}
           </span>
           <button className="practice-primary" onClick={() => openLog()}>
@@ -408,7 +447,8 @@ export default function PracticeDashboard() {
               <i> min</i>
             </b>
             <small>
-              {sessionCount} {sessionCount === 1 ? 'session' : 'sessions'} logged
+              {sessionCount} {sessionCount === 1 ? "session" : "sessions"}{" "}
+              logged
             </small>
           </div>
         </article>
@@ -420,9 +460,11 @@ export default function PracticeDashboard() {
             <span>PRACTICE STREAK</span>
             <b>
               {streak}
-              <i> {streak === 1 ? 'day' : 'days'}</i>
+              <i> {streak === 1 ? "day" : "days"}</i>
             </b>
-            <small>{streak ? 'Keep the rhythm going' : 'Start with one song today'}</small>
+            <small>
+              {streak ? "Keep the rhythm going" : "Start with one song today"}
+            </small>
           </div>
         </article>
       </section>
@@ -440,7 +482,7 @@ export default function PracticeDashboard() {
           <div
             className="practice-chart"
             role="img"
-            aria-label={`Practice minutes by day this week: ${chart.map((d) => `${d.dateLabel} ${d.minutes} minutes`).join(', ')}`}
+            aria-label={`Practice minutes by day this week: ${chart.map((d) => `${d.dateLabel} ${d.minutes} minutes`).join(", ")}`}
           >
             <div className="chart-grid">
               <i />
@@ -455,7 +497,7 @@ export default function PracticeDashboard() {
               >
                 <div className="bar-track">
                   <i
-                    className={day.key === todayKey() ? 'today-bar' : ''}
+                    className={day.key === todayKey() ? "today-bar" : ""}
                     style={{
                       height: `${day.minutes ? Math.max(7, (day.minutes / maxMinutes) * 100) : 2}%`,
                     }}
@@ -466,7 +508,9 @@ export default function PracticeDashboard() {
             ))}
           </div>
           {sessionCount === 0 && (
-            <div className="chart-empty">Your first practice log will show up here.</div>
+            <div className="chart-empty">
+              Your first practice log will show up here.
+            </div>
           )}
         </article>
         <article className="practice-panel focus-panel">
@@ -502,7 +546,9 @@ export default function PracticeDashboard() {
               </div>
             ))
           ) : (
-            <div className="focus-empty">Add a song to build your practice queue.</div>
+            <div className="focus-empty">
+              Add a song to build your practice queue.
+            </div>
           )}
         </article>
       </section>
@@ -511,15 +557,15 @@ export default function PracticeDashboard() {
           <div>
             <h2>Your songs</h2>
             <p>
-              Manage the songs from your Excel tracker: update progress and practice goals as you
-              learn.
+              Manage the songs from your Excel tracker: update progress and
+              practice goals as you learn.
             </p>
           </div>
           <button
             className="practice-outline"
             onClick={() => {
-              setNewTitle('');
-              setModal('add');
+              setNewTitle("");
+              setModal("add");
             }}
           >
             <Plus size={15} /> Add song
@@ -567,18 +613,22 @@ export default function PracticeDashboard() {
                 <tr key={song.id}>
                   <td>
                     <b className="song-title">{song.name}</b>
-                    {song.notes && <small className="song-note">{song.notes}</small>}
+                    {song.notes && (
+                      <small className="song-note">{song.notes}</small>
+                    )}
                   </td>
                   <td>
                     <select
                       aria-label={`${song.name} guitar progress`}
                       className={`progress-select ${progressClass(song.guitarProgress)}`}
-                      value={song.guitarProgress || ''}
-                      onChange={(e) => editSong(song.id, { guitarProgress: e.target.value })}
+                      value={song.guitarProgress || ""}
+                      onChange={(e) =>
+                        editSong(song.id, { guitarProgress: e.target.value })
+                      }
                     >
                       {progressOptions.map((option) => (
                         <option key={option} value={option}>
-                          {option || 'Set status'}
+                          {option || "Set status"}
                         </option>
                       ))}
                     </select>
@@ -587,27 +637,31 @@ export default function PracticeDashboard() {
                     <select
                       aria-label={`${song.name} lyrics progress`}
                       className={`progress-select ${progressClass(song.lyricsProgress)}`}
-                      value={song.lyricsProgress || ''}
-                      onChange={(e) => editSong(song.id, { lyricsProgress: e.target.value })}
+                      value={song.lyricsProgress || ""}
+                      onChange={(e) =>
+                        editSong(song.id, { lyricsProgress: e.target.value })
+                      }
                     >
                       {progressOptions.map((option) => (
                         <option key={option} value={option}>
-                          {option || 'Set status'}
+                          {option || "Set status"}
                         </option>
                       ))}
                     </select>
                   </td>
                   <td>
                     <span
-                      className={`readiness-pill ${readiness(song).toLowerCase().replaceAll(' ', '-')}`}
+                      className={`readiness-pill ${readiness(song).toLowerCase().replaceAll(" ", "-")}`}
                     >
                       {readiness(song)}
                     </span>
                     <select
                       className="band-select"
                       aria-label={`${song.name} band rehearsal`}
-                      value={song.jammedWithBand || ''}
-                      onChange={(e) => editSong(song.id, { jammedWithBand: e.target.value })}
+                      value={song.jammedWithBand || ""}
+                      onChange={(e) =>
+                        editSong(song.id, { jammedWithBand: e.target.value })
+                      }
                     >
                       <option value="">Band run?</option>
                       <option value="Yes">Band jammed</option>
@@ -628,38 +682,53 @@ export default function PracticeDashboard() {
                       </a>
                     ))}
                     {(song.links || []).length > 2 && (
-                      <span className="more-links">+{song.links.length - 2}</span>
+                      <span className="more-links">
+                        +{song.links.length - 2}
+                      </span>
                     )}
-                    <button className="manage-links" onClick={() => openLinks(song)}>
-                      {song.links?.length ? 'Manage' : 'Add link'}
+                    <button
+                      className="manage-links"
+                      onClick={() => openLinks(song)}
+                    >
+                      {song.links?.length ? "Manage" : "Add link"}
                     </button>
                   </td>
-                  <td className="last-practiced">{displayDate(song.lastPracticed)}</td>
+                  <td className="last-practiced">
+                    {displayDate(song.lastPracticed)}
+                  </td>
                   <td>
                     <input
                       aria-label={`${song.name} next practice goal`}
                       className="goal-input"
-                      value={song.goal || ''}
+                      value={song.goal || ""}
                       placeholder="Add a goal"
-                      onChange={(e) => editSong(song.id, { goal: e.target.value })}
+                      onChange={(e) =>
+                        editSong(song.id, { goal: e.target.value })
+                      }
                     />
                   </td>
                   <td className="song-edit-actions">
-                    <button className="edit-song" onClick={() => openEdit(song)}>
+                    <button
+                      className="edit-song"
+                      onClick={() => openEdit(song)}
+                    >
                       <Edit3 size={13} /> Edit
                     </button>
                     <button
                       className="delete-song"
                       onClick={() => {
                         setSelectedId(song.id);
-                        setModal('delete');
+                        setModal("delete");
                       }}
                     >
                       <Trash2 size={13} /> Delete
                     </button>
                   </td>
                   <td>
-                    <button className="row-log" onClick={() => openLog(song.id)}>
+                    <button
+                      className="row-log"
+                      onClick={() => openLog(song.id)}
+                    >
                       Log <Plus size={13} />
                     </button>
                   </td>
@@ -670,8 +739,8 @@ export default function PracticeDashboard() {
           {filteredSongs.length === 0 && (
             <div className="no-songs">
               {songs.length
-                ? 'No songs match that search.'
-                : 'Add your first song to start tracking.'}
+                ? "No songs match that search."
+                : "Add your first song to start tracking."}
             </div>
           )}
         </div>
@@ -694,11 +763,11 @@ export default function PracticeDashboard() {
                   <b>
                     {session.songName ||
                       songs.find((s) => s.id === session.songId)?.name ||
-                      'Practice session'}
+                      "Practice session"}
                   </b>
                   <span>
                     {session.focus}
-                    {session.note ? ` · ${session.note}` : ''}
+                    {session.note ? ` · ${session.note}` : ""}
                   </span>
                 </div>
                 <span className="recent-date">{displayDate(session.date)}</span>
@@ -728,31 +797,35 @@ export default function PracticeDashboard() {
             <div className="modal-head">
               <div>
                 <span className="modal-eyebrow">
-                  {modal === 'links'
-                    ? 'SONG RESOURCES'
-                    : modal === 'edit'
-                      ? 'EDIT SONG'
-                      : modal === 'delete'
-                        ? 'REMOVE SONG'
-                        : 'TONEWOOD PRACTICE LOG'}
+                  {modal === "links"
+                    ? "SONG RESOURCES"
+                    : modal === "edit"
+                      ? "EDIT SONG"
+                      : modal === "delete"
+                        ? "REMOVE SONG"
+                        : "TONEWOOD PRACTICE LOG"}
                 </span>
                 <h2 id="practice-modal-title">
-                  {modal === 'log'
-                    ? 'Log a session'
-                    : modal === 'add'
-                      ? 'Add a song'
-                      : modal === 'edit'
-                        ? 'Edit song details'
-                        : modal === 'delete'
-                          ? 'Delete this song?'
-                          : 'Song links'}
+                  {modal === "log"
+                    ? "Log a session"
+                    : modal === "add"
+                      ? "Add a song"
+                      : modal === "edit"
+                        ? "Edit song details"
+                        : modal === "delete"
+                          ? "Delete this song?"
+                          : "Song links"}
                 </h2>
               </div>
-              <button className="modal-close" onClick={() => setModal(null)} aria-label="Close">
+              <button
+                className="modal-close"
+                onClick={() => setModal(null)}
+                aria-label="Close"
+              >
                 <X size={18} />
               </button>
             </div>
-            {modal === 'log' ? (
+            {modal === "log" ? (
               <form onSubmit={saveSession}>
                 <label>
                   Song
@@ -775,7 +848,9 @@ export default function PracticeDashboard() {
                       type="date"
                       required
                       value={form.date}
-                      onChange={(e) => setForm({ ...form, date: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, date: e.target.value })
+                      }
                     />
                   </label>
                   <label>
@@ -786,7 +861,9 @@ export default function PracticeDashboard() {
                       min="1"
                       max="600"
                       value={form.minutes}
-                      onChange={(e) => setForm({ ...form, minutes: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, minutes: e.target.value })
+                      }
                     />
                   </label>
                 </div>
@@ -794,7 +871,9 @@ export default function PracticeDashboard() {
                   What did you practice?
                   <select
                     value={form.focus}
-                    onChange={(e) => setForm({ ...form, focus: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, focus: e.target.value })
+                    }
                   >
                     <option>Guitar technique</option>
                     <option>Lyrics & vocals</option>
@@ -814,15 +893,23 @@ export default function PracticeDashboard() {
                   />
                 </label>
                 <div className="modal-actions">
-                  <button type="button" className="practice-cancel" onClick={() => setModal(null)}>
+                  <button
+                    type="button"
+                    className="practice-cancel"
+                    onClick={() => setModal(null)}
+                  >
                     Cancel
                   </button>
-                  <button className="practice-primary" type="submit" disabled={!songs.length}>
+                  <button
+                    className="practice-primary"
+                    type="submit"
+                    disabled={!songs.length}
+                  >
                     Save session
                   </button>
                 </div>
               </form>
-            ) : modal === 'add' ? (
+            ) : modal === "add" ? (
               <form onSubmit={addSong}>
                 <label>
                   Song name
@@ -836,11 +923,15 @@ export default function PracticeDashboard() {
                   />
                 </label>
                 <p className="add-song-note">
-                  We’ll add it to your rotation with guitar and lyrics marked “Left to Learn.” You
-                  can change progress any time.
+                  We’ll add it to your rotation with guitar and lyrics marked
+                  “Left to Learn.” You can change progress any time.
                 </p>
                 <div className="modal-actions">
-                  <button type="button" className="practice-cancel" onClick={() => setModal(null)}>
+                  <button
+                    type="button"
+                    className="practice-cancel"
+                    onClick={() => setModal(null)}
+                  >
                     Cancel
                   </button>
                   <button className="practice-primary" type="submit">
@@ -848,7 +939,7 @@ export default function PracticeDashboard() {
                   </button>
                 </div>
               </form>
-            ) : modal === 'edit' ? (
+            ) : modal === "edit" ? (
               <form onSubmit={saveSongEdit}>
                 <label>
                   Song name
@@ -857,7 +948,9 @@ export default function PracticeDashboard() {
                     required
                     maxLength="90"
                     value={editDraft.name}
-                    onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, name: e.target.value })
+                    }
                   />
                 </label>
                 <label>
@@ -866,7 +959,9 @@ export default function PracticeDashboard() {
                     maxLength="140"
                     placeholder="e.g. Smooth the chorus changes"
                     value={editDraft.goal}
-                    onChange={(e) => setEditDraft({ ...editDraft, goal: e.target.value })}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, goal: e.target.value })
+                    }
                   />
                 </label>
                 <label>
@@ -876,11 +971,17 @@ export default function PracticeDashboard() {
                     maxLength="500"
                     placeholder="Add a reminder or context for this song"
                     value={editDraft.notes}
-                    onChange={(e) => setEditDraft({ ...editDraft, notes: e.target.value })}
+                    onChange={(e) =>
+                      setEditDraft({ ...editDraft, notes: e.target.value })
+                    }
                   />
                 </label>
                 <div className="modal-actions">
-                  <button type="button" className="practice-cancel" onClick={() => setModal(null)}>
+                  <button
+                    type="button"
+                    className="practice-cancel"
+                    onClick={() => setModal(null)}
+                  >
                     Cancel
                   </button>
                   <button className="practice-primary" type="submit">
@@ -888,14 +989,22 @@ export default function PracticeDashboard() {
                   </button>
                 </div>
               </form>
-            ) : modal === 'delete' ? (
+            ) : modal === "delete" ? (
               <div className="delete-confirm">
                 <p>
-                  Remove <b>{songs.find((song) => song.id === selectedId)?.name || 'this song'}</b>{' '}
-                  from your library? Its past practice sessions will stay in your history.
+                  Remove{" "}
+                  <b>
+                    {songs.find((song) => song.id === selectedId)?.name ||
+                      "this song"}
+                  </b>{" "}
+                  from your library? Its past practice sessions will stay in
+                  your history.
                 </p>
                 <div className="modal-actions">
-                  <button className="practice-cancel" onClick={() => setModal(null)}>
+                  <button
+                    className="practice-cancel"
+                    onClick={() => setModal(null)}
+                  >
                     Keep song
                   </button>
                   <button className="confirm-delete" onClick={removeSong}>
@@ -906,9 +1015,10 @@ export default function PracticeDashboard() {
             ) : (
               <form onSubmit={saveLinks}>
                 <p className="add-song-note">
-                  Add useful references for{' '}
-                  {songs.find((song) => song.id === selectedId)?.name || 'this song'}—video lessons,
-                  recordings, lyrics, or chord sheets.
+                  Add useful references for{" "}
+                  {songs.find((song) => song.id === selectedId)?.name ||
+                    "this song"}
+                  —video lessons, recordings, lyrics, or chord sheets.
                 </p>
                 {linkDraft.map((link, index) => (
                   <div className="link-editor-row" key={link.id}>
@@ -923,7 +1033,9 @@ export default function PracticeDashboard() {
                           onChange={(e) =>
                             setLinkDraft((current) =>
                               current.map((item, i) =>
-                                i === index ? { ...item, label: e.target.value } : item,
+                                i === index
+                                  ? { ...item, label: e.target.value }
+                                  : item,
                               ),
                             )
                           }
@@ -940,7 +1052,9 @@ export default function PracticeDashboard() {
                           onChange={(e) =>
                             setLinkDraft((current) =>
                               current.map((item, i) =>
-                                i === index ? { ...item, url: e.target.value } : item,
+                                i === index
+                                  ? { ...item, url: e.target.value }
+                                  : item,
                               ),
                             )
                           }
@@ -951,7 +1065,9 @@ export default function PracticeDashboard() {
                       type="button"
                       className="remove-link"
                       onClick={() =>
-                        setLinkDraft((current) => current.filter((_, i) => i !== index))
+                        setLinkDraft((current) =>
+                          current.filter((_, i) => i !== index),
+                        )
                       }
                     >
                       Remove link
@@ -965,14 +1081,18 @@ export default function PracticeDashboard() {
                   onClick={() =>
                     setLinkDraft((current) => [
                       ...current,
-                      { id: crypto.randomUUID(), label: '', url: '' },
+                      { id: crypto.randomUUID(), label: "", url: "" },
                     ])
                   }
                 >
                   <Plus size={14} /> Add another link
                 </button>
                 <div className="modal-actions">
-                  <button type="button" className="practice-cancel" onClick={() => setModal(null)}>
+                  <button
+                    type="button"
+                    className="practice-cancel"
+                    onClick={() => setModal(null)}
+                  >
                     Cancel
                   </button>
                   <button className="practice-primary" type="submit">

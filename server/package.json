@@ -1,0 +1,19 @@
+{
+  "name": "tonewood-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.js",
+    "start": "node index.js",
+    "format": "prettier --write \"*.js\" \"*.json\" \"controllers/**/*.js\" \"models/**/*.js\" \"routes/**/*.js\"",
+    "format:check": "prettier --check \"*.js\" \"*.json\" \"controllers/**/*.js\" \"models/**/*.js\" \"routes/**/*.js\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

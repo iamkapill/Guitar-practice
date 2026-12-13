@@ -23,7 +23,10 @@ export default function AppHeader() {
           TONEWOOD<span className="text-[#b77c55]">.</span>
         </span>
       </Link>
-      <nav className="flex h-full flex-1 items-center gap-[35px] max-[800px]:gap-4 max-[560px]:hidden">
+      <nav
+        aria-label="Primary navigation"
+        className="flex h-full flex-1 items-center gap-[35px] max-[800px]:gap-4 max-[560px]:hidden"
+      >
         {PAGES.map(([path, label]) => (
           <NavLink
             key={path}
@@ -46,9 +49,13 @@ export default function AppHeader() {
           </NavLink>
         ))}
       </nav>
-      <button className="ml-auto h-[34px] w-[34px] rounded-full border-0 bg-[#eee5dc] text-[11px] font-bold text-[#62452f]">
+      <span
+        role="img"
+        aria-label="User profile: JD"
+        className="ml-auto grid h-[34px] w-[34px] place-items-center rounded-full bg-[#eee5dc] text-[11px] font-bold text-[#62452f]"
+      >
         JD
-      </button>
+      </span>
     </header>
   );
 }

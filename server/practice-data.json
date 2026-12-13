@@ -26,9 +26,9 @@
       "id": "song-3",
       "name": "Bachau - Ablatross",
       "guitarProgress": "Done",
-      "lyricsProgress": "In Progress",
+      "lyricsProgress": "Left to Learn",
       "jammedWithBand": "Yes",
-      "lastPracticed": "2026-10-30",
+      "lastPracticed": null,
       "goal": "Learn intro arpeggio",
       "notes": "barasinge session wala",
       "links": []
@@ -39,7 +39,7 @@
       "guitarProgress": "In Progress",
       "lyricsProgress": "Left to Learn",
       "jammedWithBand": "Yes",
-      "lastPracticed": "2026-10-30",
+      "lastPracticed": null,
       "goal": "",
       "notes": "",
       "links": []
@@ -50,7 +50,7 @@
       "guitarProgress": "Done",
       "lyricsProgress": "Left to Learn",
       "jammedWithBand": "Yes",
-      "lastPracticed": "2026-10-30",
+      "lastPracticed": null,
       "goal": "",
       "notes": "",
       "links": []
@@ -61,7 +61,7 @@
       "guitarProgress": "Done",
       "lyricsProgress": "Left to Learn",
       "jammedWithBand": "Yes",
-      "lastPracticed": "2026-10-30",
+      "lastPracticed": null,
       "goal": "",
       "notes": "",
       "links": []
@@ -71,49 +71,12 @@
       "name": "haraye ko graha",
       "guitarProgress": "In Progress",
       "lyricsProgress": "",
-      "jammedWithBand": "No",
+      "jammedWithBand": "",
       "lastPracticed": null,
       "goal": "",
       "notes": "",
       "links": []
     }
   ],
-  "sessions": [
-    {
-      "id": "4979fb62-d3a1-414e-83b1-d9758e881a76",
-      "songId": "song-3",
-      "songName": "Bachau - Ablatross",
-      "date": "2026-10-30",
-      "minutes": 20,
-      "focus": "Guitar technique",
-      "note": ""
-    },
-    {
-      "id": "7f06a924-a075-446c-9f99-e5b6298784f4",
-      "songId": "song-4",
-      "songName": "Ma ra malai",
-      "date": "2026-10-30",
-      "minutes": 20,
-      "focus": "Guitar technique",
-      "note": ""
-    },
-    {
-      "id": "8363341c-e5e2-4484-9f8c-3ba211a02400",
-      "songId": "song-5",
-      "songName": "Ranga",
-      "date": "2026-10-30",
-      "minutes": 20,
-      "focus": "Guitar technique",
-      "note": ""
-    },
-    {
-      "id": "2913469e-c29b-4df2-b2e7-a8efeb7e7e51",
-      "songId": "song-6",
-      "songName": "Timi bhane",
-      "date": "2026-10-30",
-      "minutes": 20,
-      "focus": "Guitar technique",
-      "note": ""
-    }
-  ]
+  "sessions": []
 }

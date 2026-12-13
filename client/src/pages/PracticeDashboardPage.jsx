@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import Breadcrumbs from "../components/navigation/Breadcrumbs.jsx";
+import Card from "../components/ui/Card.jsx";
+import PageIntro from "../components/ui/PageIntro.jsx";
 import { PRACTICE_SEED } from "../features/practice/practiceSeed.js";
 import "../styles/practice.css";
 
@@ -388,20 +390,16 @@ export default function PracticeDashboard() {
   return (
     <main className="practice-page">
       <Breadcrumbs current="SONG PRACTICE" />
-      <section className="practice-heading">
-        <div>
-          <div className="eyebrow">
-            <span className="eyebrow-line" />
-            MAKE EACH SESSION COUNT
-          </div>
-          <h1>
+      <PageIntro
+        className="practice-heading"
+        eyebrow="MAKE EACH SESSION COUNT"
+        title={
+          <>
             Your practice, <em>in tune.</em>
-          </h1>
-          <p>
-            Excel song records and your practice sessions are stored as JSON on
-            this device.
-          </p>
-        </div>
+          </>
+        }
+        description="Excel song records and your practice sessions are stored as JSON on this device."
+      >
         <div className="practice-heading-actions">
           <span className="saved-status">
             <i className={saveState === "saved" ? "saved-dot" : ""} />
@@ -411,7 +409,7 @@ export default function PracticeDashboard() {
             <Plus size={16} /> Log practice
           </button>
         </div>
-      </section>
+      </PageIntro>
       <section className="practice-kpis">
         <article>
           <span className="kpi-icon">
@@ -469,7 +467,7 @@ export default function PracticeDashboard() {
         </article>
       </section>
       <section className="practice-insights">
-        <article className="practice-panel activity-panel">
+        <Card as="article" className="practice-panel activity-panel">
           <div className="panel-heading">
             <div>
               <h2>Practice activity</h2>
@@ -512,8 +510,8 @@ export default function PracticeDashboard() {
               Your first practice log will show up here.
             </div>
           )}
-        </article>
-        <article className="practice-panel focus-panel">
+        </Card>
+        <Card as="article" className="practice-panel focus-panel">
           <div className="panel-heading">
             <div>
               <h2>Up next</h2>
@@ -550,7 +548,7 @@ export default function PracticeDashboard() {
               Add a song to build your practice queue.
             </div>
           )}
-        </article>
+        </Card>
       </section>
       <section className="practice-library">
         <div className="library-heading">

@@ -7,6 +7,10 @@ import LearnPlannerPage from "./pages/LearnPlannerPage.jsx";
 import PracticeDashboardPage from "./pages/PracticeDashboardPage.jsx";
 import "./styles/app.css";
 
+{
+  /**Folders */
+}
+
 export default function App() {
   return (
     <BrowserRouter>

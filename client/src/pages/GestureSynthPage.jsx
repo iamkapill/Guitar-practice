@@ -11,6 +11,8 @@ import {
   Volume2,
 } from "lucide-react";
 import Breadcrumbs from "../components/navigation/Breadcrumbs.jsx";
+import Card from "../components/ui/Card.jsx";
+import PageIntro from "../components/ui/PageIntro.jsx";
 
 const NOTES = ["C", "D", "E", "F", "G", "A", "B"];
 const MIDI = [60, 62, 64, 65, 67, 69, 71];
@@ -303,23 +305,22 @@ export default function GestureSynth() {
   return (
     <main className="gesture-page">
       <Breadcrumbs current="GESTURE SYNTH" />
-      <section className="gesture-intro">
-        <div>
-          <div className="eyebrow">
-            <span className="eyebrow-line" />
-            PLAY WITH YOUR HANDS
-          </div>
-          <h1>
+      <PageIntro
+        className="gesture-intro"
+        eyebrow="PLAY WITH YOUR HANDS"
+        title={
+          <>
             Make music <em>in the air.</em>
-          </h1>
-          <p>A small hand gesture becomes a note. No instrument needed.</p>
-        </div>
+          </>
+        }
+        description="A small hand gesture becomes a note. No instrument needed."
+      >
         <span className="privacy-note">
           <Info size={15} /> Camera stays on this device
         </span>
-      </section>
+      </PageIntro>
       <div className="gesture-grid">
-        <section className="gesture-stage-card">
+        <Card className="gesture-stage-card">
           <div className="gesture-card-head">
             <div>
               <b>Live gesture stage</b>
@@ -411,8 +412,8 @@ export default function GestureSynth() {
             <Info size={15} />
             <span>{message}</span>
           </div>
-        </section>
-        <aside className="gesture-guide-card">
+        </Card>
+        <Card as="aside" className="gesture-guide-card">
           <div className="guide-kicker">HOW TO PLAY</div>
           <h2>Air guitar, meet hand tracking.</h2>
           <p>
@@ -469,9 +470,9 @@ export default function GestureSynth() {
               uploaded.
             </span>
           </div>
-        </aside>
+        </Card>
       </div>
-      <section className="gesture-learn-strip">
+      <Card className="gesture-learn-strip">
         <div className="learn-icon">
           <AudioLines size={20} />
         </div>
@@ -484,7 +485,7 @@ export default function GestureSynth() {
         {modelLoaded && (
           <span className="model-ready">Hand tracking model ready</span>
         )}
-      </section>
+      </Card>
     </main>
   );
 }

@@ -21,6 +21,8 @@ import {
   VolumeX,
 } from "lucide-react";
 import Breadcrumbs from "../components/navigation/Breadcrumbs.jsx";
+import Card from "../components/ui/Card.jsx";
+import PageIntro from "../components/ui/PageIntro.jsx";
 import { analyzeChords } from "../../shared/chordAnalysis.js";
 
 const PC = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -212,26 +214,22 @@ export default function ChordFinderPage() {
   return (
     <main>
       <Breadcrumbs current="CHORD FINDER" />
-      <section className="intro">
-        <div>
-          <div className="eyebrow">
-            <span className="eyebrow-line" />
-            YOUR CREATIVE COMPANION
-          </div>
-          <h1>
+      <PageIntro
+        className="intro"
+        eyebrow="YOUR CREATIVE COMPANION"
+        title={
+          <>
             Find your <em>chord.</em>
-          </h1>
-          <p>
-            Tap an instrument to find your chord, then play it back in its own
-            sound.
-          </p>
-        </div>
+          </>
+        }
+        description="Tap an instrument to find your chord, then play it back in its own sound."
+      >
         <button className="guide">
           <CircleHelp size={17} /> How it works
         </button>
-      </section>
+      </PageIntro>
       <div className="workspace">
-        <section className="board-card">
+        <Card className="board-card">
           <div className="card-heading">
             <div>
               <div className="card-title">
@@ -475,8 +473,8 @@ export default function ChordFinderPage() {
               <ChevronDown size={14} />
             </button>
           </div>
-        </section>
-        <aside className="result-card">
+        </Card>
+        <Card as="aside" className="result-card">
           <div className="result-top">
             <div className="result-kicker">
               CHORD ANALYSIS <span className="spark">✳</span>
@@ -561,9 +559,9 @@ export default function ChordFinderPage() {
               {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
             </button>
           </div>
-        </aside>
+        </Card>
       </div>
-      <section className="learn-strip">
+      <Card className="learn-strip">
         <div className="learn-icon">
           <AudioLines size={20} />
         </div>
@@ -577,7 +575,7 @@ export default function ChordFinderPage() {
         <button>
           Explore chord theory <ChevronRight size={16} />
         </button>
-      </section>
+      </Card>
       <footer>
         <span>© 2025 Tonewood</span>
         <span>

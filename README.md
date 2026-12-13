@@ -55,7 +55,7 @@ server/
 
 ## Run Locally
 
-Use Use Node.js 18 or newer. From the repository root, install both packages:
+Use Node.js 18 or newer. From the repository root, install both packages:
 
 ```bash
 npm install --prefix client

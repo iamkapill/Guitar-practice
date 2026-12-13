@@ -203,14 +203,23 @@ export default function LearnPlanner() {
           {done ? <Check size={13} /> : null}
         </button>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <b className={`overflow-hidden text-ellipsis text-[9px] font-semibold leading-[1.3] text-[#594431] ${done ? "text-[#9d9285] line-through" : ""} ${compact ? "text-[8px]" : ""}`} title={routine.title}>{routine.title}</b>
+          <b
+            className={`overflow-hidden text-ellipsis text-[9px] font-semibold leading-[1.3] text-[#594431] ${done ? "text-[#9d9285] line-through" : ""} ${compact ? "text-[8px]" : ""}`}
+            title={routine.title}
+          >
+            {routine.title}
+          </b>
           {!compact && (
             <span className="flex items-center gap-[3px] text-[8px] text-[#a0907f]">
               <Clock3 size={11} />
               {routine.time || "Any time"} · {routine.minutes} min
             </span>
           )}
-          {!compact && routine.note && <small className="text-[8px] leading-[1.35] text-[#978b7e]">{routine.note}</small>}
+          {!compact && routine.note && (
+            <small className="text-[8px] leading-[1.35] text-[#978b7e]">
+              {routine.note}
+            </small>
+          )}
           {!compact && routine.links?.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {routine.links.slice(0, 2).map((link) => (
@@ -261,34 +270,57 @@ export default function LearnPlanner() {
         description="Plan guitar, vocals, and theory sessions. Add your own lesson links and mark each practice done."
         descriptionClassName="m-0 text-sm text-[#958678] max-[600px]:text-xs max-[600px]:leading-[1.5]"
       >
-        <button className="flex h-[42px] cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-lg border-0 bg-[#725039] px-4 text-xs font-semibold text-white hover:bg-[#593d29] max-[600px]:w-full" onClick={() => newRoutine()}>
+        <button
+          className="flex h-[42px] cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-lg border-0 bg-[#725039] px-4 text-xs font-semibold text-white hover:bg-[#593d29] max-[600px]:w-full"
+          onClick={() => newRoutine()}
+        >
           <Plus size={16} /> Add routine
         </button>
       </PageIntro>
       <section className="mb-[15px] grid grid-cols-4 gap-3 max-[900px]:grid-cols-2 max-[600px]:gap-2">
         <article className="flex min-h-[100px] flex-col gap-1 rounded-[10px] border border-[#ece7e0] border-t-[3px] border-t-[#a87b59] bg-white px-4 py-[14px] shadow-[0_5px_16px_#49341b08] max-[600px]:min-h-[88px] max-[600px]:p-[11px]">
-          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">SESSIONS PLANNED</span>
-          <b className="font-display text-2xl leading-[1.1] text-[#48382b]">{weekEvents.length}</b>
+          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">
+            SESSIONS PLANNED
+          </span>
+          <b className="font-display text-2xl leading-[1.1] text-[#48382b]">
+            {weekEvents.length}
+          </b>
           <small className="text-[10px] text-[#a2968b]">This week</small>
         </article>
         <article className="flex min-h-[100px] flex-col gap-1 rounded-[10px] border border-[#ece7e0] border-t-[3px] border-t-[#d39b5c] bg-white px-4 py-[14px] shadow-[0_5px_16px_#49341b08] max-[600px]:min-h-[88px] max-[600px]:p-[11px]">
-          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">MINUTES ON THE PLAN</span>
+          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">
+            MINUTES ON THE PLAN
+          </span>
           <b className="font-display text-2xl leading-[1.1] text-[#48382b]">
             {plannedMinutes}
-            <i className="font-sans text-[11px] font-medium not-italic text-[#9d9084]"> min</i>
+            <i className="font-sans text-[11px] font-medium not-italic text-[#9d9084]">
+              {" "}
+              min
+            </i>
           </b>
-          <small className="text-[10px] text-[#a2968b]">Across your weekly routine</small>
+          <small className="text-[10px] text-[#a2968b]">
+            Across your weekly routine
+          </small>
         </article>
         <article className="flex min-h-[100px] flex-col gap-1 rounded-[10px] border border-[#ece7e0] border-t-[3px] border-t-[#729469] bg-white px-4 py-[14px] shadow-[0_5px_16px_#49341b08] max-[600px]:min-h-[88px] max-[600px]:p-[11px]">
-          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">SESSIONS COMPLETED</span>
+          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">
+            SESSIONS COMPLETED
+          </span>
           <b className="font-display text-2xl leading-[1.1] text-[#48382b]">
             {completeCount}
-            <i className="font-sans text-[11px] font-medium not-italic text-[#9d9084]"> / {weekEvents.length}</i>
+            <i className="font-sans text-[11px] font-medium not-italic text-[#9d9084]">
+              {" "}
+              / {weekEvents.length}
+            </i>
           </b>
-          <small className="text-[10px] text-[#a2968b]">{doneMinutes} minutes checked off</small>
+          <small className="text-[10px] text-[#a2968b]">
+            {doneMinutes} minutes checked off
+          </small>
         </article>
         <article className="flex min-h-[100px] flex-col gap-1 rounded-[10px] border border-[#ece7e0] border-t-[3px] border-t-[#907eb0] bg-white px-4 py-[14px] shadow-[0_5px_16px_#49341b08] max-[600px]:min-h-[88px] max-[600px]:p-[11px]">
-          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">MAKE IT A HABIT</span>
+          <span className="text-[8px] font-bold tracking-[1px] text-[#97897c]">
+            MAKE IT A HABIT
+          </span>
           <b className="font-display text-2xl leading-[1.1] text-[#48382b]">
             {routines.length
               ? `${routines.length} routine${routines.length === 1 ? "" : "s"}`
@@ -308,7 +340,9 @@ export default function LearnPlanner() {
               <CalendarDays size={18} />
             </span>
             <div>
-              <h2 className="m-0 font-display text-[15px] font-bold text-[#4b392b]">{periodLabel}</h2>
+              <h2 className="m-0 font-display text-[15px] font-bold text-[#4b392b]">
+                {periodLabel}
+              </h2>
               <p className="mt-1 mb-0 text-[10px] text-[#a0958a]">
                 {view === "week"
                   ? "Your weekly learning schedule"
@@ -331,7 +365,10 @@ export default function LearnPlanner() {
                 Month
               </button>
             </div>
-            <button className="h-[29px] cursor-pointer rounded-[5px] border border-[#ece6df] bg-white px-[9px] font-sans text-[10px] text-[#887665] hover:bg-[#faf7f3]" onClick={() => setOffset(0)}>
+            <button
+              className="h-[29px] cursor-pointer rounded-[5px] border border-[#ece6df] bg-white px-[9px] font-sans text-[10px] text-[#887665] hover:bg-[#faf7f3]"
+              onClick={() => setOffset(0)}
+            >
               Today
             </button>
             <button
@@ -360,9 +397,19 @@ export default function LearnPlanner() {
                   className={`min-w-0 border-r border-[#f0ece7] max-[900px]:min-h-[170px] max-[900px]:nth-[4]:border-r-0 max-[900px]:nth-[n+5]:border-t max-[900px]:nth-[n+5]:border-[#f0ece7] max-[600px]:min-h-[140px] max-[600px]:nth-[2n]:border-r-0 max-[600px]:nth-[4]:border-r max-[600px]:nth-[3]:border-t max-[600px]:nth-[3]:border-[#f0ece7] max-[600px]:nth-[4]:border-t max-[600px]:nth-[4]:border-[#f0ece7] ${isToday ? "" : ""}`}
                   key={keyOf(date)}
                 >
-                  <header className={`flex h-14 items-center justify-center gap-2 border-b border-[#f0ece7] text-[#a09488] ${isToday ? "text-[#896447]" : ""}`}>
-                    <span className={`text-[10px] ${isToday ? "font-bold" : ""}`}>{WEEK[i]}</span>
-                    <b className={`grid h-[27px] w-[27px] place-items-center rounded-full font-sans text-xs font-semibold text-[#65503d] ${isToday ? "bg-[#76533b] text-white" : ""}`}>{date.getDate()}</b>
+                  <header
+                    className={`flex h-14 items-center justify-center gap-2 border-b border-[#f0ece7] text-[#a09488] ${isToday ? "text-[#896447]" : ""}`}
+                  >
+                    <span
+                      className={`text-[10px] ${isToday ? "font-bold" : ""}`}
+                    >
+                      {WEEK[i]}
+                    </span>
+                    <b
+                      className={`grid h-[27px] w-[27px] place-items-center rounded-full font-sans text-xs font-semibold text-[#65503d] ${isToday ? "bg-[#76533b] text-white" : ""}`}
+                    >
+                      {date.getDate()}
+                    </b>
                   </header>
                   <div className="flex flex-col gap-1.5 p-[7px] max-[600px]:p-[5px]">
                     {scheduled.length ? (
@@ -391,7 +438,12 @@ export default function LearnPlanner() {
           <div className="px-[14px] pb-[14px] max-[600px]:px-[6px] max-[600px]:pb-2">
             <div className="grid grid-cols-7">
               {WEEK.map((d) => (
-                <span className="py-[11px] text-center text-[9px] font-bold text-[#9f9387] max-[600px]:text-[8px]" key={d}>{d}</span>
+                <span
+                  className="py-[11px] text-center text-[9px] font-bold text-[#9f9387] max-[600px]:text-[8px]"
+                  key={d}
+                >
+                  {d}
+                </span>
               ))}
             </div>
             <div className="grid grid-cols-7">
@@ -406,7 +458,11 @@ export default function LearnPlanner() {
                     key={keyOf(date)}
                   >
                     <header className="flex h-[19px] items-center justify-between">
-                      <span className={`text-[9px] text-[#78695a] ${keyOf(date) === today() ? "grid h-[18px] w-[18px] place-items-center rounded-full bg-[#76533b] text-white" : ""}`}>{date.getDate()}</span>
+                      <span
+                        className={`text-[9px] text-[#78695a] ${keyOf(date) === today() ? "grid h-[18px] w-[18px] place-items-center rounded-full bg-[#76533b] text-white" : ""}`}
+                      >
+                        {date.getDate()}
+                      </span>
                       <button
                         className="grid h-[18px] w-[18px] cursor-pointer place-items-center rounded border-0 bg-transparent text-[#a28e7a] hover:bg-[#f3ece4]"
                         aria-label={`Add routine on ${dateLabel(date)}`}
